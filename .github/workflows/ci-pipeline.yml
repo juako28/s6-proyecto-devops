@@ -1,0 +1,170 @@
+# =============================================================================
+#  Pipeline CI - Catálogo Documental
+#  Etapas: validación de compose -> build de imágenes -> pruebas -> deploy simulado
+#  (+ escaneo de vulnerabilidades como práctica complementaria DevSecOps)
+#  El deploy es SIMULADO: se levanta la solución dentro del runner y se elimina;
+#  no se publica en servidores externos.
+# =============================================================================
+name: CI Pipeline - Catalogo Documental
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:            # Permite ejecutarlo manualmente desde la pestaña Actions
+
+# Mínimo privilegio para el token del workflow: solo lectura del repositorio.
+permissions:
+  contents: read
+
+jobs:
+
+  # ---------------------------------------------------------------------------
+  # 1) Validación declarativa de la configuración
+  # ---------------------------------------------------------------------------
+  validar-config:
+    name: Validar docker-compose.yml
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Crear .env a partir de la plantilla (valores ficticios)
+        run: cp .env.example .env
+
+      - name: Validar sintaxis y estructura de Compose
+        run: docker compose config --quiet && echo "docker-compose.yml válido"
+
+      - name: Mostrar configuración resuelta
+        run: docker compose config
+
+  # ---------------------------------------------------------------------------
+  # 2) Pruebas automatizadas de la API (/health y /api/documentos)
+  # ---------------------------------------------------------------------------
+  test:
+    name: Pruebas de la API (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Ejecutar pruebas
+        run: pytest -v
+
+  # ---------------------------------------------------------------------------
+  # 3) Build de las imágenes frontend y api
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build de imágenes Docker
+    runs-on: ubuntu-latest
+    needs: validar-config
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Crear .env a partir de la plantilla
+        run: cp .env.example .env
+
+      - name: Construir imágenes con Docker Compose
+        run: docker compose build
+
+      - name: Listar imágenes generadas
+        run: docker image ls "catalogo-*"
+
+  # ---------------------------------------------------------------------------
+  # 4) Deploy simulado: levantar, verificar comunicación y detener
+  # ---------------------------------------------------------------------------
+  deploy-simulado:
+    name: Deploy simulado (entorno controlado)
+    runs-on: ubuntu-latest
+    needs: [ build, test ]       # Solo se despliega si build y pruebas fueron exitosos
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Crear .env a partir de la plantilla
+        run: cp .env.example .env
+
+      - name: Procedimiento de despliegue que se utilizaría
+        run: |
+          echo "Procedimiento de despliegue (simulado, sin servidores externos):"
+          echo "  1. docker compose pull / build      -> preparar imágenes versionadas"
+          echo "  2. docker compose up -d --wait      -> levantar y esperar healthchecks"
+          echo "  3. curl /api/health y /api/documentos -> prueba de humo"
+          echo "  4. Si falla: docker compose down y volver a la versión anterior (rollback)"
+
+      - name: Levantar servicios y esperar healthchecks
+        run: docker compose up -d --build --wait --wait-timeout 120
+
+      - name: Estado de los servicios
+        run: docker compose ps
+
+      - name: Prueba de humo - estado de la API a través del frontend
+        run: curl -fsS http://localhost:8080/api/health
+
+      - name: Prueba de humo - catálogo de documentos a través del frontend
+        run: curl -fsS http://localhost:8080/api/documentos | python3 -m json.tool | head -n 25
+
+      - name: Prueba de humo - interfaz web
+        run: curl -fsS http://localhost:8080/ | grep -q "Catálogo de documentos" && echo "Interfaz disponible"
+
+      - name: Logs de los servicios
+        if: always()
+        run: docker compose logs --no-color
+
+      - name: Detener el entorno de forma ordenada
+        if: always()
+        run: docker compose down -v
+
+  # ---------------------------------------------------------------------------
+  # 5) (Complementario) Escaneo de vulnerabilidades de las imágenes
+  #    Es informativo: no detiene el pipeline (exit-code 0).
+  # ---------------------------------------------------------------------------
+  escaneo-seguridad:
+    name: Escaneo de vulnerabilidades (Trivy)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Crear .env a partir de la plantilla
+        run: cp .env.example .env
+
+      - name: Construir imágenes
+        run: docker compose build
+
+      # Versión fijada de la acción (0.35.0) y del binario (v0.69.3):
+      # ambas corresponden a versiones verificadas tras el incidente de cadena
+      # de suministro de Trivy de marzo de 2026.
+      - name: Escanear imagen api
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: catalogo-api:1.0.0
+          version: v0.69.3
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Escanear imagen frontend
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: catalogo-frontend:1.0.0
+          version: v0.69.3
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"

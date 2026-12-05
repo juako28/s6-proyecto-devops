@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de documentos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Catálogo de documentos</h1>
+  <p>Unidad Administrativa - documentos de consulta</p>
+
+  <p>Estado de la API: <span id="estado">consultando...</span></p>
+
+  <p>
+    <label for="categoria">Categoría:</label>
+    <select id="categoria">
+      <option value="">Todas</option>
+    </select>
+    <span id="total"></span>
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Título</th>
+        <th>Categoría</th>
+        <th>Área</th>
+        <th>Versión</th>
+        <th>Actualización</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody id="documentos"></tbody>
+  </table>
+
+  <p id="error"></p>
+
+  <script src="app.js"></script>
+</body>
+</html>

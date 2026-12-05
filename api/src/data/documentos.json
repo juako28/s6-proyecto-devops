@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "codigo": "NOR-001",
+    "titulo": "Reglamento interno de orden, higiene y seguridad",
+    "categoria": "Normativa",
+    "area_responsable": "Recursos Humanos",
+    "version": "3.2",
+    "fecha_actualizacion": "2026-08-14",
+    "formato": "PDF",
+    "estado": "Vigente"
+  },
+  {
+    "id": 2,
+    "codigo": "NOR-002",
+    "titulo": "Política de uso de recursos informáticos",
+    "categoria": "Normativa",
+    "area_responsable": "Tecnologías de la Información",
+    "version": "2.0",
+    "fecha_actualizacion": "2026-05-30",
+    "formato": "PDF",
+    "estado": "Vigente"
+  },
+  {
+    "id": 3,
+    "codigo": "PRO-010",
+    "titulo": "Procedimiento de adquisiciones y compras menores",
+    "categoria": "Procedimientos",
+    "area_responsable": "Administración y Finanzas",
+    "version": "1.4",
+    "fecha_actualizacion": "2026-09-02",
+    "formato": "PDF",
+    "estado": "Vigente"
+  },
+  {
+    "id": 4,
+    "codigo": "PRO-011",
+    "titulo": "Procedimiento de rendición de fondos por rendir",
+    "categoria": "Procedimientos",
+    "area_responsable": "Administración y Finanzas",
+    "version": "1.1",
+    "fecha_actualizacion": "2026-03-18",
+    "formato": "DOCX",
+    "estado": "En revisión"
+  },
+  {
+    "id": 5,
+    "codigo": "PRO-020",
+    "titulo": "Procedimiento de archivo y respaldo documental",
+    "categoria": "Procedimientos",
+    "area_responsable": "Oficina de Partes",
+    "version": "2.3",
+    "fecha_actualizacion": "2026-10-07",
+    "formato": "PDF",
+    "estado": "Vigente"
+  },
+  {
+    "id": 6,
+    "codigo": "FOR-101",
+    "titulo": "Formulario de solicitud de feriado legal",
+    "categoria": "Formularios",
+    "area_responsable": "Recursos Humanos",
+    "version": "4.0",
+    "fecha_actualizacion": "2026-01-10",
+    "formato": "XLSX",
+    "estado": "Vigente"
+  },
+  {
+    "id": 7,
+    "codigo": "FOR-102",
+    "titulo": "Formulario de solicitud de materiales de oficina",
+    "categoria": "Formularios",
+    "area_responsable": "Administración y Finanzas",
+    "version": "2.1",
+    "fecha_actualizacion": "2026-07-22",
+    "formato": "DOCX",
+    "estado": "Vigente"
+  },
+  {
+    "id": 8,
+    "codigo": "INS-201",
+    "titulo": "Instructivo de acceso remoto mediante VPN",
+    "categoria": "Instructivos",
+    "area_responsable": "Tecnologías de la Información",
+    "version": "1.6",
+    "fecha_actualizacion": "2026-11-03",
+    "formato": "PDF",
+    "estado": "Vigente"
+  },
+  {
+    "id": 9,
+    "codigo": "INS-202",
+    "titulo": "Instructivo de uso de carpetas compartidas",
+    "categoria": "Instructivos",
+    "area_responsable": "Tecnologías de la Información",
+    "version": "1.0",
+    "fecha_actualizacion": "2026-11-20",
+    "formato": "PDF",
+    "estado": "En revisión"
+  },
+  {
+    "id": 10,
+    "codigo": "INF-301",
+    "titulo": "Informe de gestión documental del tercer trimestre",
+    "categoria": "Informes",
+    "area_responsable": "Oficina de Partes",
+    "version": "1.0",
+    "fecha_actualizacion": "2026-10-15",
+    "formato": "PDF",
+    "estado": "Vigente"
+  }
+]
